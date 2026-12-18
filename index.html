@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MainLine — Underground Utility Bid</title>
+<style>
+  :root{
+    --ink:#14181d; --ink2:#3d4650; --mute:#6b7683; --line:#e2e6ea;
+    --bg:#f5f6f7; --card:#ffffff; --gold:#F2B632; --gold-dk:#c9921d;
+    --go:#1f7a4d; --warn:#b3641a; --bad:#b02a2a; --blue:#2b6cb0;
+    --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+       background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+  header{background:var(--ink);color:#fff;padding:18px 22px 16px;border-bottom:3px solid var(--gold)}
+  header .brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  header h1{margin:0;font-size:20px;letter-spacing:.2px;font-weight:700}
+  header h1 span{color:var(--gold)}
+  header p{margin:4px 0 0;color:#aeb8c2;font-size:13px}
+  header .tag{margin-left:auto;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+              border:1px solid #3a4552;color:#c8d1da;padding:3px 8px;border-radius:999px}
+  .wrap{display:grid;grid-template-columns:360px minmax(0,1fr);gap:18px;padding:18px;max-width:1480px;margin:0 auto}
+  @media (max-width:980px){ .wrap{grid-template-columns:1fr;padding:12px;gap:12px} }
+  .col-in{display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
+  .card h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);
+           margin:0;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:700;display:flex;justify-content:space-between;align-items:center}
+  .card .body{padding:12px 14px 14px}
+  details.card>summary{cursor:pointer;list-style:none;padding:12px 14px;font-size:12px;letter-spacing:.09em;
+          text-transform:uppercase;color:var(--mute);font-weight:700;display:flex;justify-content:space-between}
+  details.card>summary::-webkit-details-marker{display:none}
+  details.card>summary:after{content:"+";color:var(--mute);font-size:14px}
+  details[open].card>summary:after{content:"–"}
+  details.card .body{border-top:1px solid var(--line)}
+  .field{display:grid;grid-template-columns:1fr 108px;gap:8px;align-items:center;margin-bottom:8px}
+  .field label{font-size:13px;color:var(--ink2)}
+  .field .hint{display:block;font-size:11px;color:var(--mute);margin-top:1px}
+  input[type=number],input[type=text],select{
+    width:100%;padding:7px 8px;border:1px solid #ccd3da;border-radius:6px;font-size:13px;
+    font-family:inherit;background:#fff;color:var(--ink);text-align:right}
+  input[type=number]:focus,input[type=text]:focus,select:focus{outline:2px solid #ffe2a3;border-color:var(--gold-dk)}
+  input.text-left{text-align:left}
+  input[readonly]{background:#f2f4f6;color:var(--ink2)}
+  .chk{display:flex;gap:9px;align-items:center;margin:8px 0 4px;font-size:13px;color:var(--ink2)}
+  .chk input{width:16px;height:16px;text-align:left}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .col-out{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .verdict{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;overflow:hidden}
+  @media (max-width:760px){ .verdict{grid-template-columns:1fr} }
+  .verdict .left{padding:16px 18px;background:var(--ink);color:#fff}
+  .verdict .left .kick{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#9aa6b2}
+  .verdict .left .big{font-size:30px;font-weight:750;margin:6px 0 2px;letter-spacing:-.02em}
+  .verdict .left .sub{color:#c3ccd5;font-size:13px}
+  .verdict .right{padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;background:#fff}
+  .kpi .k{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+  .kpi .v{font-size:17px;font-weight:700;letter-spacing:-.01em}
+  .kpi .v small{font-size:11px;font-weight:500;color:var(--mute)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:right;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);font-weight:700;
+     padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  td{padding:8px 10px;border-bottom:1px solid #f0f2f4;text-align:right;white-space:nowrap}
+  tr.grp td{background:#f7f9fb;font-weight:700;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+  tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+  td.pos{color:var(--go);font-weight:600} td.neg{color:var(--bad);font-weight:600}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .plan{background:#eef1f3;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+  .plan svg{display:block;width:100%;height:auto}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--mute);padding:10px 14px 2px}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+  .foot{font-size:11px;color:var(--mute);line-height:1.55}
+  .rowbtns{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line);background:#fafbfc;border-radius:0 0 10px 10px}
+  button.act{font-family:inherit;font-size:12px;font-weight:600;padding:8px 12px;border-radius:6px;border:1px solid #ccd3da;background:#fff;color:var(--ink2);cursor:pointer}
+  button.act.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  button.act:hover{border-color:var(--gold-dk)}
+  .note{font-size:11px;color:var(--mute);margin:6px 0 0;line-height:1.5}
+  .hbar{display:flex;height:22px;border-radius:5px;overflow:hidden;border:1px solid var(--line);margin:2px 0 4px}
+  .hbar div{font-size:0}
+  #projCard{border-left:4px solid var(--gold)}
+  @media print{
+    body{background:#fff;font-size:11px}
+    header{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .col-in{display:none}
+    .wrap{grid-template-columns:1fr;padding:0;max-width:none}
+    .rowbtns{display:none}
+    .card,.verdict{break-inside:avoid;box-shadow:none}
+    .verdict .left{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Main<span>Line</span></h1>
+    <p>Underground utility bid — price a sewer / water run by its depth, station by station, before it is engineered.</p>
+    <span class="tag">Screening + estimating only</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- ============ INPUTS ============ -->
+  <div class="col-in">
+    <div class="card" id="projCard">
+      <h2>Project</h2>
+      <div class="body">
+        <div class="field"><label>Project / run name</label><input type="text" id="projName" class="text-left" value="663 Arlington Rd — Sewer Main"></div>
+        <div class="field"><label>Address</label><input type="text" id="projAddr" class="text-left" value="663 Arlington Rd, Greer SC"></div>
+        <div class="field"><label>Jurisdiction</label><input type="text" id="projJuris" class="text-left" value="Greenville County, SC"></div>
+        <div class="field"><label>Pipe material</label>
+          <select id="pipeMat">
+            <option value="9.5">8 in SDR-35</option>
+            <option value="14">6 in C900</option>
+            <option value="6">6 in lateral</option>
+            <option value="3.2">2 in HDPE</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>The run</h2>
+      <div class="body">
+        <div class="field"><label>Total run (LF) <span class="hint">sums the depth brackets</span></label><input type="number" id="totalLF" readonly value="0"></div>
+        <div class="field"><label>Manholes / structures</label><input type="number" id="mhCount" value="13" step="1"></div>
+        <div class="field"><label>Deepest trench (ft) <span class="hint">set by the 20+ ft band</span></label><input type="number" id="deepest" value="27.7" step="0.1"></div>
+      </div>
+    </div>
+
+    <details class="card" open>
+      <summary>Depth brackets (LF each)</summary>
+      <div class="body">
+        <div class="field"><label>0–6 ft</label><input type="number" id="b0" value="170" step="1"></div>
+        <div class="field"><label>6–8 ft</label><input type="number" id="b1" value="566" step="1"></div>
+        <div class="field"><label>8–10 ft</label><input type="number" id="b2" value="97" step="1"></div>
+        <div class="field"><label>10–12 ft</label><input type="number" id="b3" value="68" step="1"></div>
+        <div class="field"><label>12–20 ft</label><input type="number" id="b4" value="144" step="1"></div>
+        <div class="field"><label>20+ ft <span class="hint">PE-designed protection</span></label><input type="number" id="b5" value="241" step="1"></div>
+        <p class="note">Depth, not length, is the cost driver. The 20+ ft band is where the law makes you hire a PE for the shoring.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary>Risk (contingencies)</summary>
+      <div class="body">
+        <div class="chk"><input type="checkbox" id="chkRock"><label for="chkRock">Rock, rippable — $45–$85/CY</label></div>
+        <div class="field"><label>Trench below rock top (CY)</label><input type="number" id="rockCY" value="1316" step="10"></div>
+        <div class="chk"><input type="checkbox" id="chkHard"><label for="chkHard">Rock, hard — $120–$250/CY</label></div>
+        <div class="field"><label>Hard rock (CY)</label><input type="number" id="hardCY" value="0" step="10"></div>
+        <div class="chk"><input type="checkbox" id="chkDew"><label for="chkDew">Dewatering — $450–$1,200/day</label></div>
+        <div class="field"><label>Dewater days</label><input type="number" id="dewDays" value="0" step="1"></div>
+        <div class="chk"><input type="checkbox" id="chkUnder"><label for="chkUnder">Undercut &amp; stone — $38–$60/CY</label></div>
+        <div class="field"><label>Undercut (CY)</label><input type="number" id="underCY" value="0" step="10"></div>
+        <div class="chk"><input type="checkbox" id="chkFill"><label for="chkFill">Fill over exposed pipe — $18–$30/CY</label></div>
+        <div class="field"><label>Fill over pipe (CY)</label><input type="number" id="fillCY" value="0" step="1"></div>
+        <p class="note">Turning one on adds it at the MIDDLE of its range — the source sheet's own rule.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary>Crew rates ($/hr)</summary>
+      <div class="body">
+        <div class="field"><label>Foreman</label><input type="number" id="rForeman" value="32" step="1"></div>
+        <div class="field"><label>Operator, excavator</label><input type="number" id="rExc" value="28" step="1"></div>
+        <div class="field"><label>Operator, loader</label><input type="number" id="rLoad" value="25" step="1"></div>
+        <div class="field"><label>Pipelayer</label><input type="number" id="rPipe" value="26" step="1"></div>
+        <div class="field"><label>Laborer (x2)</label><input type="number" id="rLab" value="19" step="1"></div>
+        <div class="field"><label>Hours per day</label><input type="number" id="hours" value="10" step="1"></div>
+        <div class="field"><label>Labor burden (%)</label><input type="number" id="burden" value="35" step="1"></div>
+        <div class="field"><label>Crew day rate <span class="hint">computed</span></label><input type="number" id="crewDay" readonly value="0"></div>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary>Production (LF per day)</summary>
+      <div class="body">
+        <div class="field"><label>Sewer main 0–6 ft</label><input type="number" id="p0" value="280" step="5"></div>
+        <div class="field"><label>Sewer main 6–8 ft</label><input type="number" id="p1" value="220" step="5"></div>
+        <div class="field"><label>Sewer main 8–10 ft</label><input type="number" id="p2" value="170" step="5"></div>
+        <div class="field"><label>Sewer main 10–12 ft</label><input type="number" id="p3" value="130" step="5"></div>
+        <div class="field"><label>Sewer main 12–20 ft</label><input type="number" id="p4" value="80" step="5"></div>
+        <div class="field"><label>Sewer main 20+ ft</label><input type="number" id="p5" value="35" step="5"></div>
+        <div class="field"><label>Water main</label><input type="number" id="pWater" value="420" step="5"></div>
+        <div class="field"><label>Sewer laterals</label><input type="number" id="pLat" value="160" step="5"></div>
+        <div class="field"><label>Force main</label><input type="number" id="pForce" value="550" step="5"></div>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary>Equipment &amp; protection ($/day)</summary>
+      <div class="body">
+        <div class="field"><label>Excavator 20 t</label><input type="number" id="e20" value="900" step="25"></div>
+        <div class="field"><label>Excavator 35 t (12 ft+)</label><input type="number" id="e35" value="1450" step="25"></div>
+        <div class="field"><label>Loader</label><input type="number" id="eLoad" value="450" step="25"></div>
+        <div class="field"><label>Compactor</label><input type="number" id="eComp" value="140" step="10"></div>
+        <div class="field"><label>Pickup and fuel</label><input type="number" id="ePick" value="160" step="10"></div>
+        <div class="field"><label>8 ft box</label><input type="number" id="prot8" value="260" step="10"></div>
+        <div class="field"><label>12 ft box</label><input type="number" id="prot12" value="420" step="10"></div>
+        <div class="field"><label>16 ft box</label><input type="number" id="prot16" value="600" step="10"></div>
+        <div class="field"><label>Slide rail 20 ft+</label><input type="number" id="protRail" value="1600" step="25"></div>
+        <div class="field"><label>PE design (lump)</label><input type="number" id="peLump" value="6500" step="100"></div>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary>Materials &amp; structures</summary>
+      <div class="body">
+        <div class="field"><label>Stone / bedding ($/ton)</label><input type="number" id="stoneRate" value="46" step="1"></div>
+        <div class="field"><label>Stone quantity (ton)</label><input type="number" id="stoneTon" value="398.37" step="1"></div>
+        <div class="field"><label>Spoil ($/CY)</label><input type="number" id="spoilRate" value="12" step="1"></div>
+        <div class="field"><label>Spoil quantity (CY)</label><input type="number" id="spoilCY" value="284.55" step="1"></div>
+        <div class="field"><label>Tracer &amp; tape ($/LF)</label><input type="number" id="tracerRate" value="0.6" step="0.1"></div>
+        <div class="field"><label>Manhole cost (each)</label><input type="number" id="mhCost" value="4500" step="100"></div>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary>Bid &amp; options</summary>
+      <div class="body">
+        <div class="field"><label>Overhead &amp; profit (%)</label><input type="number" id="overhead" value="12" step="0.5"></div>
+        <div class="field"><label>Guardrail low (%)</label><input type="number" id="gLow" value="8" step="0.5"></div>
+        <div class="field"><label>Guardrail high (%)</label><input type="number" id="gHigh" value="16" step="0.5"></div>
+        <div class="field"><label>Option B total bid</label><input type="number" id="optionB" value="220821" step="1000"></div>
+        <div class="field"><label>Benchmark median ($/LF)</label><input type="number" id="bmMed" value="120" step="1"></div>
+      </div>
+    </details>
+
+    <div class="card">
+      <div class="rowbtns" style="border-top:0">
+        <button class="act primary" onclick="window.print()">Print / PDF</button>
+        <button class="act" onclick="saveJSON()">Save run</button>
+        <button class="act" onclick="document.getElementById('loadFile').click()">Load run</button>
+        <button class="act" onclick="copySummary()">Copy summary</button>
+        <input type="file" id="loadFile" accept=".json" style="display:none" onchange="loadJSON(this)">
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ OUTPUTS ============ -->
+  <div class="col-out">
+    <div class="card" id="hdrCard" style="border-left:4px solid var(--gold)">
+      <div class="body" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px">
+        <div>
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:700" id="outJuris">GREENVILLE COUNTY, SC · UTILITY BID</div>
+          <div style="font-size:18px;font-weight:750;margin:2px 0" id="outTitle">663 Arlington Rd — Sewer Main</div>
+          <div style="font-size:12px;color:var(--ink2)" id="outAddr">663 Arlington Rd, Greer SC</div>
+        </div>
+        <div style="text-align:right;font-size:11px;color:var(--mute)" id="outDate"></div>
+      </div>
+    </div>
+
+    <div class="card verdict">
+      <div class="left">
+        <div class="kick">Bid at <span id="vOverhead">12</span>% overhead</div>
+        <div class="big" id="vBid">$0</div>
+        <div class="sub" id="vSub">direct cost $0 · guardrail $0 – $0</div>
+      </div>
+      <div class="right">
+        <div class="kpi"><div class="k">Direct cost</div><div class="v" id="kDirect">$0</div></div>
+        <div class="kpi"><div class="k">Per LF, bid</div><div class="v" id="kPerLF">$0</div></div>
+        <div class="kpi"><div class="k">Run length</div><div class="v" id="kRun">0 <small>LF</small></div></div>
+        <div class="kpi"><div class="k">Option A − B</div><div class="v" id="kDiff">$0</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Slice across the run <span id="sliceNote" style="color:var(--mute);font-weight:600;text-transform:none;letter-spacing:0">depth is the cost</span></h2>
+      <div class="body" style="padding-top:10px">
+        <div class="plan"><div id="svgWrap"></div></div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Depth-bracket take-off</h2>
+      <div class="scroll"><table id="bracketTable"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>Bid sheet</h2>
+      <div class="scroll"><table id="bidTable"></table></div>
+      <div class="body" style="padding-top:0">
+        <p class="note" id="bmNote"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Risk summary</h2>
+      <div class="scroll"><table id="riskTable"></table></div>
+    </div>
+
+    <div class="card">
+      <div class="body">
+        <p class="foot">
+          <b>MainLine</b> — a screening and estimating tool, not a design. Pipe sizing, the hydraulic
+          grade line, the protective-system design, the plat and the survey are engineer deliverables.
+          Defaults are the source demo's rate card; replace every rate with a local quote before this
+          leaves screening. LiDAR / SSURGO / flood reads are estimates — verify with survey and geotech.
+          <br><br>
+          <b>Source:</b> reverse-engineered from the <i>custom_ai_systems</i> (Jarred Bonica) reel
+          <i>Land feasibility site plans for civil and utility contractors</i>. Note: the source demo's own
+          printed totals do not reconcile with its own rate card — this tool prices the run honestly from
+          the rates you enter.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   MainLine engine — one pure function. Change inputs, get answers.
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const n = id => { const v = Number($(id).value); return Number.isFinite(v) ? v : 0; };
+const money = v => (v<0?'-$':'$') + Math.abs(Math.round(v)).toLocaleString('en-US');
+
+/* bracket: [label, LF input id, production input id, equipKey, protectKey, depthFt, color] */
+const BRACKETS = [
+  ['0–6 ft',   'b0', 'p0', 'shallow', 'prot8',   6,  '#4f9d69'],
+  ['6–8 ft',   'b1', 'p1', 'deep',    'prot8',   8,  '#8bb04f'],
+  ['8–10 ft',  'b2', 'p2', 'deep',    'prot12',  10, '#e0a52e'],
+  ['10–12 ft', 'b3', 'p3', 'deep',    'prot12',  12, '#e08a2e'],
+  ['12–20 ft', 'b4', 'p4', 'deep',    'prot16',  20, '#d9662e'],
+  ['20+ ft',   'b5', 'p5', 'deep',    'protRail',27, '#c0342b']
+];
+
+function equipDay(key){
+  if (key === 'shallow') return n('e20') + n('eLoad') + n('eComp') + n('ePick');   // 20t rig
+  return n('e35') + n('eLoad') + n('eComp') + n('ePick');                          // 35t rig (12 ft+)
+}
+
+function calc(){
+  const crewDay = (n('rForeman') + n('rExc') + n('rLoad') + n('rPipe') + n('rLab')*2)
+                  * n('hours') * (1 + n('burden')/100);
+
+  const rows = BRACKETS.map(([label, lfId, pId, eKey, prKey, depth, color]) => {
+    const lf = n(lfId);
+    const prod = Math.max(1, n(pId));
+    const days = lf / prod;
+    const eq = equipDay(eKey);
+    const pr = n(prKey);
+    const crew = days * crewDay;
+    const equip = days * eq;
+    const prot = days * pr;
+    return { label, lf, prod, days, depth, color, crew, equip, prot,
+             total: crew + equip + prot };
+  });
+
+  const totalLF = rows.reduce((s,r)=>s+r.lf, 0);
+  const bracketCost = rows.reduce((s,r)=>s+r.total, 0);
+
+  const peLump = rows[5].lf > 0 ? n('peLump') : 0;
+  const pipe = totalLF * n('pipeMat');
+  const stone = n('stoneTon') * n('stoneRate');
+  const spoil = n('spoilCY') * n('spoilRate');
+  const tracer = totalLF * n('tracerRate');
+  const materials = pipe + stone + spoil + tracer;
+
+  const structures = n('mhCount') * n('mhCost');
+
+  const cont = [];
+  if ($('chkRock').checked)  cont.push(['Rock, rippable', n('rockCY'),  (45+85)/2]);
+  if ($('chkHard').checked)  cont.push(['Rock, hard',     n('hardCY'),  (120+250)/2]);
+  if ($('chkDew').checked)   cont.push(['Dewatering',     n('dewDays'), (450+1200)/2]);
+  if ($('chkUnder').checked) cont.push(['Undercut & stone',n('underCY'),(38+60)/2]);
+  if ($('chkFill').checked)  cont.push(['Fill over pipe',  n('fillCY'), (18+30)/2]);
+  const contCost = cont.reduce((s,[,,qty,rate])=>s+qty*rate, 0);
+
+  const direct = bracketCost + peLump + materials + structures + contCost;
+  const oh = n('overhead')/100;
+  const bid = direct * (1 + oh);
+  const gLow = direct * (1 + n('gLow')/100);
+  const gHigh = direct * (1 + n('gHigh')/100);
+  const optionB = n('optionB');
+  const diff = bid - optionB;
+  const perLF = totalLF ? bid/totalLF : 0;
+
+  return { crewDay, rows, totalLF, bracketCost, peLump, pipe, stone, spoil, tracer,
+           materials, structures, cont, contCost, direct, bid, gLow, gHigh,
+           optionB, diff, perLF };
+}
+
+/* ============================================================
+   Render
+   ============================================================ */
+function render(){
+  const d = calc();
+
+  $('totalLF').value = d.totalLF.toFixed(0);
+  $('crewDay').value = d.crewDay.toFixed(2);
+
+  // header
+  $('outTitle').textContent = $('projName').value || 'Untitled run';
+  $('outAddr').textContent = $('projAddr').value || '';
+  $('outJuris').textContent = ($('projJuris').value || '').toUpperCase() + ' · UTILITY BID';
+  $('outDate').textContent = 'Priced: ' + new Date().toISOString().slice(0,10);
+
+  // verdict
+  $('vOverhead').textContent = n('overhead').toFixed(n('overhead')%1?1:0);
+  $('vBid').textContent = money(d.bid);
+  $('vSub').textContent = 'direct cost ' + money(d.direct) + ' · guardrail ' + money(d.gLow) + ' – ' + money(d.gHigh);
+  $('kDirect').textContent = money(d.direct);
+  $('kPerLF').textContent = money(d.perLF);
+  $('kRun').innerHTML = d.totalLF.toFixed(0) + ' <small>LF</small>';
+  const dEl = $('kDiff');
+  dEl.textContent = money(Math.abs(d.diff)) + (d.diff>0 ? ' · B lower' : d.diff<0 ? ' · A lower' : ' · same');
+  dEl.className = 'v';
+
+  // SVG profile
+  drawProfile(d);
+
+  // bracket table
+  let bt = '<tr><th>Depth band</th><th>LF</th><th>Share</th><th>Prod LF/day</th><th>Crew days</th><th>Cost</th></tr>';
+  d.rows.forEach(r=>{
+    bt += `<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${r.color};margin-right:6px"></span>${r.label}</td>`
+        + `<td>${r.lf.toFixed(0)}</td><td>${d.totalLF?(r.lf/d.totalLF*100).toFixed(1):'0.0'}%</td>`
+        + `<td>${r.prod.toFixed(0)}</td><td>${r.days.toFixed(2)}</td><td>${money(r.total)}</td></tr>`;
+  });
+  bt += `<tr class="tot"><td>Total run</td><td>${d.totalLF.toFixed(0)}</td><td>100%</td><td></td><td></td><td>${money(d.bracketCost)}</td></tr>`;
+  $('bracketTable').innerHTML = bt;
+
+  // bid sheet
+  let st = '<tr><th>Line item</th><th>Qty</th><th>Unit</th><th>Rate</th><th>Total</th></tr>';
+  st += '<tr class="grp"><td colspan="5">Crew · equipment · trench protection (by depth band)</td></tr>';
+  d.rows.forEach(r=>{
+    st += `<tr><td>${r.label} — crew (${r.lf.toFixed(0)} LF @ ${r.prod.toFixed(0)}/day)</td><td>${r.days.toFixed(2)}</td><td>day</td><td>${money(d.crewDay)}</td><td>${money(r.crew)}</td></tr>`;
+    st += `<tr><td>${r.label} — equipment</td><td>${r.days.toFixed(2)}</td><td>day</td><td>${money(r.equip/r.days||0)}</td><td>${money(r.equip)}</td></tr>`;
+    st += `<tr><td>${r.label} — trench protection</td><td>${r.days.toFixed(2)}</td><td>day</td><td>${money(r.prot/r.days||0)}</td><td>${money(r.prot)}</td></tr>`;
+  });
+  if (d.peLump) st += `<tr><td>PE-designed protection (20+ ft)</td><td>1</td><td>LS</td><td>${money(d.peLump)}</td><td>${money(d.peLump)}</td></tr>`;
+  st += '<tr class="grp"><td colspan="5">Materials</td></tr>';
+  st += `<tr><td>Pipe, ${$('pipeMat').selectedOptions[0].text}</td><td>${d.totalLF.toFixed(0)}</td><td>LF</td><td>$${n('pipeMat').toFixed(2)}</td><td>${money(d.pipe)}</td></tr>`;
+  st += `<tr><td>Stone / bedding</td><td>${n('stoneTon').toFixed(0)}</td><td>ton</td><td>$${n('stoneRate').toFixed(2)}</td><td>${money(d.stone)}</td></tr>`;
+  st += `<tr><td>Spoil</td><td>${n('spoilCY').toFixed(0)}</td><td>CY</td><td>$${n('spoilRate').toFixed(2)}</td><td>${money(d.spoil)}</td></tr>`;
+  st += `<tr><td>Tracer &amp; tape</td><td>${d.totalLF.toFixed(0)}</td><td>LF</td><td>$${n('tracerRate').toFixed(2)}</td><td>${money(d.tracer)}</td></tr>`;
+  st += '<tr class="grp"><td colspan="5">Structures</td></tr>';
+  st += `<tr><td>Manholes / bases</td><td>${n('mhCount')}</td><td>EA</td><td>${money(n('mhCost'))}</td><td>${money(d.structures)}</td></tr>`;
+  if (d.cont.length){
+    st += '<tr class="grp"><td colspan="5">Contingencies (at mid-range)</td></tr>';
+    d.cont.forEach(([label, qty, rate])=>{
+      st += `<tr><td>${label}</td><td>${qty.toFixed(0)}</td><td>${label.indexOf('Dewater')>=0?'day':'CY'}</td><td>${money(rate)}</td><td>${money(qty*rate)}</td></tr>`;
+    });
+  }
+  st += `<tr class="tot"><td>Direct cost</td><td></td><td></td><td></td><td>${money(d.direct)}</td></tr>`;
+  st += `<tr class="tot"><td>Bid at ${n('overhead').toFixed(n('overhead')%1?1:0)}% overhead &amp; profit</td><td></td><td></td><td></td><td>${money(d.bid)}</td></tr>`;
+  st += `<tr class="tot"><td>Guardrail (${n('gLow')}% – ${n('gHigh')}% overhead)</td><td></td><td></td><td></td><td>${money(d.gLow)} – ${money(d.gHigh)}</td></tr>`;
+  st += `<tr><td>Option B</td><td></td><td></td><td></td><td>${money(d.optionB)}</td></tr>`;
+  st += `<tr class="tot"><td>Difference (A − B)</td><td></td><td></td><td></td><td class="${d.diff>=0?'pos':'neg'}">${money(Math.abs(d.diff))} ${d.diff>=0?'(B lower)':'(A lower)'}</td></tr>`;
+  $('bidTable').innerHTML = st;
+
+  const med = n('bmMed');
+  const inside = med ? (d.perLF >= med*0.5 && d.perLF <= med*1.5) : false;
+  $('bmNote').textContent = 'Benchmark: this bid is ' + money(d.perLF) + '/LF against a median of '
+    + money(med) + '/LF — ' + (inside ? 'inside the middle 50% (a reasonable band).' : 'OUTSIDE the middle 50% — check the rates or the run.');
+
+  // risk summary
+  const deepLF = d.rows[5].lf;
+  let rt = '<tr><th>Risk read</th><th>Value</th><th>Note</th></tr>';
+  rt += `<tr><td>Deepest trench</td><td>${n('deepest').toFixed(1)} ft</td><td>${n('deepest')>20?'PE-designed protection required':'box/slope by soil type'}</td></tr>`;
+  rt += `<tr><td>Run in the 20+ ft band</td><td>${deepLF.toFixed(0)} LF</td><td>the cost driver</td></tr>`;
+  rt += `<tr><td>Manholes / structures</td><td>${n('mhCount')}</td><td></td></tr>`;
+  rt += `<tr><td>Rock exposure</td><td>${n('rockCY').toFixed(0)} CY</td><td>SSURGO read — verify with a boring</td></tr>`;
+  rt += `<tr><td>Water</td><td>${$('chkDew').checked ? n('dewDays')+' dew day(s)' : 'not priced'}</td><td>unknown until you dig a pit</td></tr>`;
+  $('riskTable').innerHTML = rt;
+}
+
+function drawProfile(d){
+  const W = 900, H = 320, padL = 46, padR = 16, top = 46, bot = 280;
+  const maxDepth = Math.max(10, n('deepest'), ...d.rows.map(r=>r.depth));
+  const yD = dep => top + (dep/maxDepth) * (bot - top);
+  const innerW = W - padL - padR;
+  const totalLF = d.totalLF || 1;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">`;
+  // depth grid
+  for (let f = 0; f <= Math.ceil(maxDepth); f += 5){
+    const y = yD(f);
+    svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#d8dee4" stroke-width="1"/>`;
+    svg += `<text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="11" fill="#6b7683">${f} ft</text>`;
+  }
+  // ground line
+  svg += `<line x1="${padL}" y1="${top}" x2="${W-padR}" y2="${top}" stroke="#14181d" stroke-width="2"/>`;
+  svg += `<text x="${padL+4}" y="${top-8}" font-size="11" fill="#3d4650">existing ground (concept — LiDAR)</text>`;
+
+  // trench + pipe
+  let x = padL;
+  const pipePts = [];
+  d.rows.forEach(r=>{
+    if (r.lf <= 0) return;
+    const w = r.lf/totalLF * innerW;
+    const yd = yD(r.depth);
+    svg += `<polygon points="${x},${top} ${x+w},${top} ${x+w},${yd} ${x},${yd}" fill="${r.color}" opacity="0.30"/>`;
+    svg += `<rect x="${x}" y="${yd-5}" width="${w}" height="5" fill="${r.color}"/>`;
+    pipePts.push([x, yd-2], [x+w, yd-2]);
+    if (w > 46) svg += `<text x="${x+w/2}" y="${yd+18}" text-anchor="middle" font-size="11" fill="#3d4650" font-weight="600">${r.label}</text>`;
+    if (w > 46) svg += `<text x="${x+w/2}" y="${yd+31}" text-anchor="middle" font-size="10" fill="#6b7683">${r.lf.toFixed(0)} LF</text>`;
+    x += w;
+  });
+  // pipe line
+  if (pipePts.length){
+    svg += `<polyline points="${pipePts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#14181d" stroke-width="2.5"/>`;
+  }
+  svg += `<text x="${W-padR}" y="${top-8}" text-anchor="end" font-size="11" fill="#6b7683">run 0 → ${d.totalLF.toFixed(0)} LF · heights drawn x2</text>`;
+  svg += `</svg>`;
+  $('svgWrap').innerHTML = svg;
+
+  // legend
+  let lg = '';
+  d.rows.forEach(r=>{ if (r.lf>0) lg += `<span><i style="background:${r.color}"></i>${r.label} · ${r.lf.toFixed(0)} LF</span>`; });
+  lg += `<span><i style="background:#14181d"></i>pipe (invert)</span>`;
+  $('legend').innerHTML = lg;
+}
+
+/* ============================================================
+   Save / Load / Copy
+   ============================================================ */
+function saveJSON(){
+  const out = {};
+  document.querySelectorAll('input[type=number], input[type=text], select').forEach(el=>{
+    if (el.id && el.id !== 'loadFile') out[el.id] = el.value;
+  });
+  document.querySelectorAll('input[type=checkbox]').forEach(el=>{ if(el.id) out['_chk_'+el.id] = el.checked; });
+  out._saved = new Date().toISOString().slice(0,10);
+  const blob = new Blob([JSON.stringify(out,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'mainline-' + (out.projName||'run').replace(/[^a-zA-Z0-9]/g,'-').slice(0,40) + '-' + out._saved + '.json';
+  a.click(); URL.revokeObjectURL(a.href);
+}
+function loadJSON(input){
+  const f = input.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const o = JSON.parse(r.result);
+      Object.keys(o).forEach(k=>{
+        if (k.indexOf('_chk_')===0){ const el = $(k.slice(5)); if (el) el.checked = o[k]; }
+        else if (k[0] !== '_' && $(k)) $(k).value = o[k];
+      });
+      render();
+    }catch(err){ alert('That file did not parse as a saved run.'); }
+  };
+  r.readAsText(f);
+}
+function copySummary(){
+  const d = calc();
+  const lines = [
+    'MainLine — Underground Utility Bid',
+    'Run: ' + ($('projName').value || 'Untitled') + '  (' + ($('projAddr').value||'') + ')',
+    'Jurisdiction: ' + ($('projJuris').value||''),
+    '----------------------------------------',
+    'Run length: ' + d.totalLF.toFixed(0) + ' LF · deepest trench ' + n('deepest').toFixed(1) + ' ft · ' + n('mhCount') + ' manholes',
+    'Direct cost: ' + money(d.direct),
+    'Bid at ' + n('overhead') + '% overhead: ' + money(d.bid) + '  (' + money(d.perLF) + '/LF)',
+    'Guardrail (' + n('gLow') + '–' + n('gHigh') + '%): ' + money(d.gLow) + ' – ' + money(d.gHigh),
+    'Option B: ' + money(d.optionB) + ' · difference ' + money(Math.abs(d.diff)),
+    '',
+    ...d.rows.map(r=>`  ${r.label}: ${r.lf.toFixed(0)} LF @ ${r.prod.toFixed(0)}/day = ${r.days.toFixed(2)} day · ${money(r.total)}`),
+    '',
+    'Screening and estimating only — not a design, survey or engineering opinion.'
+  ];
+  navigator.clipboard.writeText(lines.join('\n')).then(
+    ()=>{ const b=event.target; if(b){const t=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=t,1200);} },
+    ()=>alert('Clipboard blocked — select and copy manually.')
+  );
+}
+
+/* wire up */
+document.querySelectorAll('input, select').forEach(el=>{
+  el.addEventListener('input', render);
+  el.addEventListener('change', render);
+});
+render();
+</script>
+</body>
+</html>
