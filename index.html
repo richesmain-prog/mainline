@@ -316,6 +316,7 @@
 const $ = id => document.getElementById(id);
 const n = id => { const v = Number($(id).value); return Number.isFinite(v) ? v : 0; };
 const money = v => (v<0?'-$':'$') + Math.abs(Math.round(v)).toLocaleString('en-US');
+const today = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 
 /* bracket: [label, LF input id, production input id, equipKey, protectKey, depthFt, color] */
 const BRACKETS = [
@@ -396,7 +397,7 @@ function render(){
   $('outTitle').textContent = $('projName').value || 'Untitled run';
   $('outAddr').textContent = $('projAddr').value || '';
   $('outJuris').textContent = ($('projJuris').value || '').toUpperCase() + ' · UTILITY BID';
-  $('outDate').textContent = 'Priced: ' + new Date().toISOString().slice(0,10);
+  $('outDate').textContent = 'Priced: ' + today();
 
   // verdict
   $('vOverhead').textContent = n('overhead').toFixed(n('overhead')%1?1:0);
@@ -523,7 +524,7 @@ function saveJSON(){
     if (el.id && el.id !== 'loadFile') out[el.id] = el.value;
   });
   document.querySelectorAll('input[type=checkbox]').forEach(el=>{ if(el.id) out['_chk_'+el.id] = el.checked; });
-  out._saved = new Date().toISOString().slice(0,10);
+  out._saved = today();
   const blob = new Blob([JSON.stringify(out,null,2)],{type:'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
